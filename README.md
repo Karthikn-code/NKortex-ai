@@ -124,30 +124,31 @@ NKortex AI operates via a dual-layer cognitive architecture when processing user
 
 ```mermaid
 graph TD
-    User([User Prompt]) --> PostRoute[src/app/api/chat/route.ts]
-    PostRoute --> IntentParser[AgentController.parseUserIntent]
+    User(["User Prompt"]) --> PostRoute["src/app/api/chat/route.ts"]
+    PostRoute --> IntentParser["AgentController.parseUserIntent"]
     
-    IntentParser -->|General Query| GeneralPrompt[Standard System Prompt]
-    IntentParser -->|Career/Job Query| CareerPrompt[Job Assistant System Prompt]
+    IntentParser -->|General Query| GeneralPrompt["Standard System Prompt"]
+    IntentParser -->|Career/Job Query| CareerPrompt["Job Assistant System Prompt"]
     
-    CareerPrompt --> Extractor[OfflineNLP.createSearchFilter]
-    Extractor --> LiveSearch{Fetch Adzuna API}
+    CareerPrompt --> Extractor["OfflineNLP.createSearchFilter"]
+    Extractor --> LiveSearch{"Fetch Adzuna API"}
     
-    LiveSearch -->|API Key Present & Success| Results[Adzuna Active Listings]
-    LiveSearch -->|No Keys / Failed Fetch| MockResults[Local High-Quality Mocks]
+    LiveSearch -->|API Key Present & Success| Results["Adzuna Active Listings"]
+    LiveSearch -->|No Keys / Failed Fetch| MockResults["Local High-Quality Mocks"]
     
-    GeneralPrompt --> GeminiCall{Gemini API Model Dispatcher}
+    GeneralPrompt --> GeminiCall{"Gemini API Model Dispatcher"}
     Results --> GeminiCall
     MockResults --> GeminiCall
     
-    GeminiCall -->|Attempt 1| Gem2.5[gemini-2.5-flash]
-    Gem2.5 -->|Fallback if needed| Gem1.5[gemini-1.5-flash-latest]
-    Gem2.5 -->|No Key/Offline| OfflineText[Offline System Diagnostics Message]
-    Gem1.5 -->|Success| StreamResponse[Character-based Stream Response]
+    GeminiCall -->|Attempt 1| Gem25["gemini-2.5-flash"]
+    Gem25 -->|Fallback if needed| Gem15["gemini-1.5-flash-latest"]
+    Gem25 -->|No Key/Offline| OfflineText["Offline System Diagnostics Message"]
+    Gem15 -->|Success| StreamResponse["Character-based Stream Response"]
     OfflineText --> StreamResponse
-    StreamResponse --> DB[MemoryManager: Save in SQLite Database]
-    DB --> UI[Chat Workspace UI Update]
+    StreamResponse --> DB["MemoryManager: Save in SQLite Database"]
+    DB --> UI["Chat Workspace UI Update"]
 ```
+
 
 ---
 
